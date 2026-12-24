@@ -1,7 +1,44 @@
 # uConsole Omarchy
 
 A universal Omarchy image builder and hardware integration layer for ClockworkPi
-uConsole, maintained at [codebutler/uconsole-omarchy](https://github.com/codebutler/uconsole-omarchy).
+uConsole. This is a fork of
+[codebutler/uconsole-omarchy](https://github.com/codebutler/uconsole-omarchy),
+updated in December 2026 to build with Omarchy 4.6.
+
+## Status of this fork
+
+| | |
+|---|---|
+| Builds and passes the image checks | Yes, on 24 December 2026 with Omarchy 4.6.3 and `linux-rpi` 6.18.70. The `ALARM_MIRRORS` and `UCONSOLE_BUILD_JOBS` options were added after that build and tested separately |
+| CM4 Lite, stock uConsole, microSD | An earlier build of this code boots to the desktop, with display, keyboard, Wi-Fi and both speakers working |
+| The current code | **Not booted yet.** It adds fixes that were tried by hand on that earlier build |
+| CM5, eMMC, NVMe, upgrade kit, AIO V2 | Not tested in this fork |
+
+What changed from the original project:
+
+- The login screen uses Omarchy 4.6's greetd greeter instead of SDDM. The
+  Restart and Shut down buttons on the old login screen are gone.
+- The display settings cover `DSI-2`, which CM5 uses, as well as `DSI-1`.
+- The Alt/Super swap works with both names the built-in keyboard reports.
+- Package conflicts, the Openterface build with Qt 6.11, and the update and theme
+  hooks are fixed for current packages.
+- The 1.5 A charging limit is applied again after boot, because the battery
+  driver could override it. The clock syncs soon after the network connects.
+
+Omarchy and Arch Linux ARM are rolling releases, and every build downloads their
+latest packages. A later update can break the build again. The scripts stop with
+an error when they meet Omarchy files they do not recognise.
+
+### Credits
+
+- [codebutler](https://github.com/codebutler/uconsole-omarchy) wrote the universal
+  image builder and the hardware integration.
+- [Sk8teb0arder](https://github.com/Sk8teb0arder/uconsole-omarchy) wrote the greetd
+  login, the `DSI-2` support, the `vi` package fix and the first keyboard name fix.
+- [fabiiw05](https://github.com/fabiiw05/uconsole-archlinux) wrote the original
+  Arch Linux image for the uConsole.
+
+## About the project
 
 Derived from [fabiiw05/uconsole-archlinux](https://github.com/fabiiw05/uconsole-archlinux),
 with its Git history and MIT license preserved. This project installs upstream
@@ -29,9 +66,12 @@ only after that exact artifact passes the CM4 checklist in [MAINTAINING.md](MAIN
 
 ## Build on macOS
 
-Docker Desktop or OrbStack is required. Nothing is installed on macOS:
+Docker Desktop or OrbStack is required. Nothing else is installed on macOS. An
+Apple silicon Mac runs the build natively. Leave about 40 GB of disk space free:
 
 ```sh
+git clone https://github.com/StevanZS/uconsole-omarchy.git
+cd uconsole-omarchy
 ./scripts/build-in-docker.sh
 ```
 
@@ -51,12 +91,37 @@ It expands its root partition on first boot. Common overrides:
 IMG_SIZE=14G TIMEZONE=Europe/London UC_HOSTNAME=deck ./scripts/build-in-docker.sh
 ```
 
+| Option | Default | Use |
+|---|---|---|
+| `IMG_SIZE` | `12G` | Size of the image file |
+| `TIMEZONE` | `America/New_York` | Time zone of the installed system |
+| `LOCALE` | `en_US.UTF-8` | Language and formats |
+| `UC_HOSTNAME` | `uconsole` | Name on the network |
+| `UCONSOLE_BUILD_JOBS` | `2` | Parallel compile jobs for Openterface. Raise it if you have memory to spare |
+| `ALARM_MIRRORS` | none | Arch Linux ARM mirrors to try before the default one, separated by spaces |
+
+If downloads are slow or arrive incomplete, pick a nearby server from the
+[Arch Linux ARM mirror list](https://archlinuxarm.org/about/mirrors). The image
+keeps the mirrors you set:
+
+```sh
+ALARM_MIRRORS="http://de.mirror.archlinuxarm.org" UCONSOLE_BUILD_JOBS=8 ./scripts/build-in-docker.sh
+```
+
 Linux builders can run `sudo ./build.sh` directly with `sfdisk`, `losetup`,
 `dosfstools`, `e2fsprogs`, `bsdtar`, and an aarch64 execution environment.
 
 ## Flash
 
-Raspberry Pi Imager's **Use custom** action accepts the `.img`. On macOS:
+Check the image first, from the `out` folder:
+
+```sh
+shasum -a 256 -c uconsole-omarchy-universal-YYYYMMDD.img.sha256
+```
+
+Raspberry Pi Imager's **Use custom** action accepts the `.img`. To use the
+terminal on macOS instead, find the card's disk number with `diskutil list` and
+use it in place of `N`:
 
 ```sh
 diskutil list
@@ -92,7 +157,7 @@ sudo tailscale set --operator=alarm
 ## What is integrated
 
 The base is Arch Linux ARM plus Omarchy's official `edge/aarch64` repository and
-upstream Quickshell. It uses SDDM, UWSM, Plymouth, a 1.6× rotated DSI output, and
+upstream Quickshell. It uses greetd, UWSM, Plymouth, a 1.6× rotated DSI output, and
 the scrolling Hyprland layout.
 
 The normal ALARM `linux-rpi` package supplies the 4K `kernel8.img`, firmware,
@@ -166,8 +231,9 @@ Suspend is hidden from the desktop power menu using Omarchy's native
 `suspend-off` toggle because the image has no tested suspend path. This only
 changes menu visibility; it does not disable systemd sleep commands.
 
-The battery udev rule sets total charge current and the driver ceiling to
-**1.5 A** at boot. This is below the Samsung INR18650-35E's 1.7 A standard and
+A battery udev rule sets total charge current and the driver ceiling to
+**1.5 A**, and `uconsole-power-policy.service` applies it again once the system is
+up, because the rule can run before the battery driver is ready. This is below the Samsung INR18650-35E's 1.7 A standard and
 2.0 A maximum per-cell charging rates, even with one cell installed. Other cell
 types require their own review. This setting does not certify cell condition,
 current accuracy, temperature protection or powered-off charging. See the
