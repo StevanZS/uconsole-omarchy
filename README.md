@@ -10,8 +10,8 @@ updated in December 2026 to build with Omarchy 4.6.
 | | |
 |---|---|
 | Builds and passes the image checks | Yes, on 24 December 2026 with Omarchy 4.6.3 and `linux-rpi` 6.18.70. The `ALARM_MIRRORS` and `UCONSOLE_BUILD_JOBS` options were added after that build and tested separately |
-| CM4 Lite, stock uConsole, microSD | An earlier build of this code boots to the desktop, with display, keyboard, Wi-Fi and both speakers working |
-| The current code | **Not booted yet.** It adds fixes that were tried by hand on that earlier build |
+| CM4 Lite, stock uConsole, microSD | **Works.** That image was booted from a 128 GB card on 25 December 2026. Checked: login, display, keyboard, Wi-Fi, sound, root expansion, clock sync and the 1.5 A charging limit at boot |
+| Not fully checked on CM4 | Headphones, the A/B/X/Y hold modes, Bluetooth pairing, Openterface hardware and a kernel update. The full list is in [MAINTAINING.md](MAINTAINING.md) |
 | CM5, eMMC, NVMe, upgrade kit, AIO V2 | Not tested in this fork |
 
 What changed from the original project:
