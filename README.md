@@ -9,8 +9,8 @@ updated in December 2026 to build with Omarchy 4.6.
 
 | | |
 |---|---|
-| Builds and passes the image checks | Yes, on 24 December 2026 with Omarchy 4.6.3 and `linux-rpi` 6.18.70. The `ALARM_MIRRORS` and `UCONSOLE_BUILD_JOBS` options were added after that build and tested separately. The lock screen and screensaver setup was also added later, and works when applied to that image on the device |
-| CM4 Lite, stock uConsole, microSD | **Works.** That image was booted from a 128 GB card on 25 December 2026. Checked: login, display, keyboard, Wi-Fi, sound, face-button shortcuts, root expansion, clock sync and the 1.5 A charging limit at boot |
+| Builds and passes the image checks | Yes, on 25 December 2026 with Omarchy 4.6.3 and `linux-rpi` 6.18.70, using all the current code and build options. **This newest image has not been booted yet** |
+| CM4 Lite, stock uConsole, microSD | **Works.** The image from 24 December was booted from a 128 GB card. The lock screen, screensaver and firewall were added to it by hand and work. Checked: login, display, keyboard, Wi-Fi, sound, face-button shortcuts, root expansion, clock sync and the 1.5 A charging limit at boot |
 | `omarchy update` on CM4 | Works for a normal update, including systemd 262 to 263 and a restart. No newer kernel was available, so a kernel update is **not tested**. Building the nine drivers on the device against the current kernel does work |
 | Not fully checked on CM4 | Headphones, Bluetooth pairing, Openterface hardware and installing a new kernel. The full list is in [MAINTAINING.md](MAINTAINING.md) |
 | CM5, eMMC, NVMe, upgrade kit, AIO V2 | Not tested in this fork |
@@ -27,6 +27,7 @@ What changed from the original project:
   driver could override it. The clock syncs soon after the network connects.
 - The lock screen and screensaver work. The build used to skip their setup, so
   neither did anything.
+- The firewall is on from the first boot, with SSH allowed.
 
 Omarchy and Arch Linux ARM are rolling releases, and every build downloads their
 latest packages. A later update can break the build again. The scripts stop with
